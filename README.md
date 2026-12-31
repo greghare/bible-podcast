@@ -2,34 +2,28 @@
 
 Generates a podcast feed with a new reading from the ESV Bible each day
 
-## 1. Installation
+## 1. Deploying
 
-```
-git clone https://github.com/greghare/bible-podcast.git
-pip install feedgen
-pip install mutagen
-```
-
-```
-Create a directory on your web server (can be named whatever you want, e.g. "bible-podcast")
-Inside this directory create a directory called "media"
-```
+The `Dockerfile` runs nginx on port 80 and rebuilds the feed shortly after midnight (America/New_York) each day. Deploy it with Coolify (or any Docker host).
 
 ## 2. Configuration
 
 - Create an API account and an application at https://api.esv.org/account/create-application/ (must wait for approval)
-- Create an ftp user on your web server that maps to the parent directory (e.g. "bible-podcast")
-  - WARNING!!! - I recommend creating the FTP user to map to it's own directory. This script deletes files to cleanup old media, and while there are checks to make sure it's deleting only MP3 files, I give no warranties of deleted files outside of the media directory if you change the configured media directories.
-- Copy main.config.example to main.config and edit it to include your ftp server, user id, password, and API key
-- Optional: Configure a cronjob to run bible-podcast.py once a day
+- Set these environment variables on the container:
+  - `ESV_API_KEY` (required)
+  - `BASE_URL` (default `https://bible-podcast.greghare.me`)
+  - `PODCAST_TIMEZONE` (default `America/New_York`)
 
-## 3. Running
+The feed is served at `/feed.rss`. Until the API key is set, only the home page is served. Restart the container after setting it.
 
-If you opted to configure a cronjob, just wait for it to run! Otherwise, to manually run the script:
+## 3. Running locally
 
 ```
-python bible-podcast.py
+pip install -r requirements.txt
+ESV_API_KEY=yourApiKey python bible-podcast.py
 ```
+
+The output is written to `public/`.
 
 ## Other notes...
 
